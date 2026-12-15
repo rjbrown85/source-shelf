@@ -1,0 +1,25 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {unzipSync,strFromU8} from 'fflate'
+import {citation,key,word,inline} from '../src/mla.js'
+import {suggest,url,books} from '../src/find.js'
+const book={...books[0],kind:'book',notes:'Do not print'}
+test('author, punctuation, italic title and edition',()=>{
+ assert.equal(citation(book),'Drummond, Allan. <i>'+book.title+'</i>. Farrar, Straus and Giroux, 2020.')
+ assert.equal(inline({...book,page:'7'}),'(Drummond 7)')
+})
+test('unknown author and date, URL cleanup and retrieval date',()=>{
+ const s={...suggest(url('www.eia.gov/kids/energy-sources/solar/?utm_source=school')),kind:'website',access:'2026-09-17'}
+ assert.equal(citation(s),'“Solar.” <i>Energy Kids</i>, U.S. Energy Information Administration, www.eia.gov/kids/energy-sources/solar/. Accessed 17 Sept. 2026.')
+ assert.ok(key(book)<key(s))
+ assert.equal(url('javascript:alert(1)'),'')
+})
+test('names, interviews and no doubled punctuation',()=>{
+ assert.equal(citation({kind:'interview',author:'Priya Shah',date:'2026-01-02'}),'Shah, Priya. Personal interview. 2 Jan. 2026.')
+ assert.equal(citation({kind:'book',author:'Jane Lee;Sam King',title:'Why?',date:'2025'}),'Lee, Jane, and Sam King. <i>Why?</i> 2025.')
+})
+test('Word document includes hanging indents and double spacing, omits notes',()=>{
+ const xml=strFromU8(unzipSync(word([book]))['word/document.xml'])
+ for(const s of ['w:hanging="720"','w:line="480"','Drummond, Allan.','<w:i/>'])assert.ok(xml.includes(s))
+ assert.ok(!xml.includes(book.notes))
+})

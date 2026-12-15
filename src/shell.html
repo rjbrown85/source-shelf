@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src https:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Source Shelf</title>
+<link rel="icon" href="FAVICON">
+<style>STYLES</style>
+</head>
+<body>
+<div class="sky" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div class="wrap">
+<header>
+<h1><img data-art="logo" alt="">Source Shelf</h1>
+<nav>
+<button id="projects" class="soft" title="Open, save or switch projects"><i data-i="folder-open"></i><span id="name">My Project</span><i data-i="chevron-down"></i></button>
+<div id="themes" aria-label="Appearance" role="group">
+<button id="light" aria-label="Light mode" title="Light mode"><i data-i="sun"></i></button>
+<button id="dark" aria-label="Dark mode" title="Dark mode"><i data-i="moon"></i></button>
+</div>
+<button id="help" class="soft square" aria-label="Help" title="Help"><i data-i="circle-help"></i></button>
+</nav>
+</header>
+<main>
+<section class="clay" id="creator">
+<h2>Add a source</h2>
+<div class="types" id="types"></div>
+<div id="entry"></div>
+</section>
+<section class="clay" id="library">
+<div class="line"><h2>My shelf</h2><span class="badge" id="count"></span></div>
+<div id="sources"></div>
+<div id="bottom"><button id="works" class="primary"><i data-i="file-text"></i>Works Cited<i data-i="arrow-right"></i></button></div>
+</section>
+</main>
+<footer><span id="autosave"></span><div class="row"><button class="plain" id="open"><i data-i="folder-open"></i>Open project</button><button class="plain" id="save"><i data-i="save"></i>Save project</button></div></footer>
+</div>
+<dialog id="modal" aria-labelledby="dialogTitle"></dialog>
+<input hidden type="file" id="load" accept=".sources,.json">
+<input hidden type="file" id="page" accept=".htm,.html,text/html">
+<div id="toast" role="status"></div>
+<div id="print"></div>
+<noscript>Open Source Shelf in a browser with JavaScript enabled.</noscript>
+<script>SCRIPTBODY</script>
+<!-- LICENSES -->
+</body></html>

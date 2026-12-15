@@ -1,0 +1,27 @@
+{
+  "name": "source-shelf",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "test": "node --test tests/*.js",
+    "build": "node build.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rjbrown85/source-shelf.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "UNLICENSED",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/rjbrown85/source-shelf/issues"
+  },
+  "homepage": "https://github.com/rjbrown85/source-shelf#readme",
+  "dependencies": {
+    "@fontsource-variable/nunito": "^5.3.1",
+    "esbuild": "^0.28.2",
+    "fflate": "^0.8.4",
+    "lucide-static": "^1.91.0"
+  }
+}
