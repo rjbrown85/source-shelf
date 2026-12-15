@@ -15,6 +15,7 @@
 <h1><i data-i="library"></i>Source Shelf</h1>
 <nav>
 <button id="projects" class="soft" title="Open, save or switch projects"><i data-i="folder-open"></i><span id="name">My Project</span><i data-i="chevron-down"></i></button>
+<div id="languageSlot"></div>
 <div id="themes" aria-label="Appearance" role="group">
 <button id="light" aria-label="Light mode" title="Light mode"><i data-i="sun"></i></button>
 <button id="dark" aria-label="Dark mode" title="Dark mode"><i data-i="moon"></i></button>
@@ -24,17 +25,17 @@
 </header>
 <main>
 <section class="clay" id="creator">
-<h2>Add a source</h2>
+<h2><span data-l10n="Add a source">Add a source</span></h2>
 <div class="types" id="types"></div>
 <div id="entry"></div>
 </section>
 <section class="clay" id="library">
-<div class="line"><h2>My shelf</h2><span class="badge" id="count"></span></div>
+<div class="line"><h2><span data-l10n="My shelf">My shelf</span></h2><span class="badge" id="count"></span></div>
 <div id="sources"></div>
-<div id="bottom"><button id="works" class="primary"><i data-i="file-text"></i>Works Cited<i data-i="arrow-right"></i></button></div>
+<div id="bottom"><button id="works" class="primary"><i data-i="file-text"></i><span data-l10n="Works Cited">Works Cited</span><i data-i="arrow-right"></i></button></div>
 </section>
 </main>
-<footer><span id="autosave"></span><div class="row"><button class="plain" id="open"><i data-i="folder-open"></i>Open project</button><button class="plain" id="save"><i data-i="save"></i>Save project</button></div></footer>
+<footer><span id="autosave"></span><div class="row"><button class="plain" id="open"><i data-i="folder-open"></i><span data-l10n="Open project">Open project</span></button><button class="plain" id="save"><i data-i="save"></i><span data-l10n="Save project">Save project</span></button></div></footer>
 </div>
 <dialog id="modal" aria-labelledby="dialogTitle"></dialog>
 <input hidden type="file" id="load" accept=".sources,.json">

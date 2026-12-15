@@ -3,6 +3,13 @@ export const esc=s=>String(s??'').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u00
 const months=['Jan.','Feb.','Mar.','Apr.','May','June','July','Aug.','Sept.','Oct.','Nov.','Dec.']
 export function date(s=''){
  if(!s||/^\d{4}$/.test(s))return s
+ const east=s.match(/^(\d{4})\s*[年년]\s*(\d{1,2})\s*[月월](?:\s*(\d{1,2})\s*[日일])?$/)
+ if(east&&months[east[2]-1])return [east[3]?+east[3]:'',months[east[2]-1],east[1]].filter(Boolean).join(' ')
+ const swedish=s.match(/^(?:(\d{1,2})\s+)?([a-z]+)\s+(\d{4})$/i)
+ if(swedish){
+ const number='januari februari mars april maj juni juli augusti september oktober november december'.split(' ').indexOf(swedish[2].toLowerCase())
+ if(number>=0)return [swedish[1]?+swedish[1]:'',months[number],swedish[3]].filter(Boolean).join(' ')
+ }
  let m=s.match(/^(\d{4})-(\d\d)(?:-(\d\d))?/)
  if(m&&months[m[2]-1])return [m[3]?Number(m[3]):'',months[m[2]-1],m[1]].filter(Boolean).join(' ')
  if(/^[a-z]+\.? \d{4}$/i.test(s))return s
@@ -11,7 +18,7 @@ export function date(s=''){
 }
 function author(s,short=false){
  if(s.org)return s.org===s.publisher||s.org===s.site?'':s.org
- const parts=(s.author||'').split(';').map(a=>a.trim()).filter(Boolean)
+ const parts=(s.author||'').split(/[;；]/).map(a=>a.trim()).filter(Boolean)
  if(!parts.length)return ''
  const name=a=>{if(a.includes(','))return a.split(',').map(p=>p.trim()).slice(0,2).reverse()
  let tokens=a.split(/\s+/);return [tokens.slice(0,-1).join(' '),tokens.at(-1)]}

@@ -19,3 +19,7 @@ This is a Grade 5 aid for common MLA 9 entries. Check name order, capitalization
 Use Node 22 or later. Run `npm ci`, `npm test` and `npm run build`. Commit the regenerated index.html alongside the source changes. Pages serves the root of main. The same file is the complete offline app. No runtime CDN or service worker is needed.
 
 The standalone file embeds Nunito and Lucide icons. It includes notices for fflate and the CFB library used for Word export. The Word menu supports .docx and native Word 97–2003 .doc. src/format.js contains text-free layout records from a LibreOffice export for the legacy format.
+
+## Language support
+
+English is the default. Use the language menu in the header or source form to switch to 简体中文, 한국어 or Svenska. The setting stays in this browser. The interface uses the local translations in src/languages.js, even offline. Switching languages preserves the draft and its MLA formatting. Source titles, names and students’ own notes stay in the language in which they were entered.

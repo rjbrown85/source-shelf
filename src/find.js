@@ -40,16 +40,18 @@ export function extract(html='',text=''){
  const person=o=>tidy(o?.name||o)
  const authors=[article.author].flat().map(person).filter(Boolean).join('; ')
  const lines=text.split(/\r?\n/).map(tidy).filter(Boolean).slice(0,70)
- const by=lines.find(l=>/^by +[\p{L}]/iu.test(l)&&l.length<95)
- const published=lines.find(l=>/^(published|updated|posted|last updated|date)[: ]/i.test(l)&&l.length<65)
- const first=lines.find(l=>l.length>=4&&l.length<140&&!/^(by |published|updated|menu|search|skip |sign |home$|advertisement)/i.test(l))
+ const authorLabel=/^(?:by|written by|author|av|författare|skribent|글쓴이|작성자|기자|作者|撰文)[：:\s]+/i
+ const dateLabel=/^(?:last updated|published(?: on)?|posted|updated|date|publicerad(?: den)?|uppdaterad|datum|发布日期|发布时间|发表时间|日期|게시일|작성일|등록일)[：:\s]+/i
+ const by=lines.find(l=>authorLabel.test(l)&&l.length<95)
+ const published=lines.find(l=>dateLabel.test(l)&&l.length<65)
+ const first=lines.find(l=>l.length>=2&&l.length<140&&!authorLabel.test(l)&&!dateLabel.test(l)&&!/^(menu|search|skip |sign |home$|advertisement)/i.test(l))
  const link=url(meta('og:url')||root.querySelector('link[rel="canonical"]')?.getAttribute('href')||tidy(article.url))
  const site=meta('og:site_name')||tidy(article.isPartOf?.name)
  let title=tidy(article.headline)||meta('og:title','twitter:title')||tidy(root.querySelector('h1')?.textContent)||tidy(root.querySelector('title')?.textContent)||first||''
  if(site&&title.endsWith(site)&&title!==site)title=title.slice(0,-site.length).replace(/[\s|–—-]+$/,'')
  const author=authors||meta('author','byl','citation_author')||tidy(root.querySelector('[rel="author"],[itemprop="author"]')?.textContent)||by||''
  const date=tidy(article.datePublished||article.uploadDate)||meta('article:published_time','date','citation_publication_date','datePublished')||tidy(root.querySelector('time[datetime]')?.getAttribute('datetime'))||published||''
- return Object.fromEntries(Object.entries({title,site,url:link,author:author.replace(/^by\s+/i,''),publisher:person(article.publisher),date:date.replace(/^(last updated|published|updated|posted|date)( on)?[: ]+/i,'').split(/T\d\d:/)[0]}).filter(([,v])=>v))
+ return Object.fromEntries(Object.entries({title,site,url:link,author:author.replace(authorLabel,''),publisher:person(article.publisher),date:date.replace(dateLabel,'').split(/T\d\d:/)[0]}).filter(([,v])=>v))
 }
 async function request(address,signal,asJSON=false){
  const res=await fetch(address,{mode:'cors',credentials:'omit',referrerPolicy:'no-referrer',signal})

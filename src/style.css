@@ -122,3 +122,45 @@ dialog.wide{width:min(94%,860px)}
 @media(min-width:821px) and (max-width:1040px){header{padding:14px 18px 14px 25px;margin:0 0 18px}h1{font-size:27px;gap:10px}#name{max-width:14ch}}
 @media(max-width:480px){.clay h2{font-size:15px;padding:8px 16px}.types svg{width:27px;height:27px}#projects{padding:6px 9px}#projects svg{width:16px}#name{max-width:22vw}}
 @media(max-width:350px){#themes button{width:31px}nav .square{width:37px}}
+
+/* Keep the guidance visible while students type. */
+.guided{display:flex;align-items:baseline;gap:5px 11px;flex-wrap:wrap}
+.guided small{font:400 14px/1.42 Arial,sans-serif;color:var(--sub)}
+.guided input{flex:0 0 100%;align-self:end;margin-top:auto}
+#review .pair{align-items:stretch}
+#review .pair .guided{display:grid;grid-template-rows:auto 1fr auto;align-items:start;grid-template-columns:minmax(0,1fr)}
+.langPick{position:relative;display:flex;color:var(--ink);flex:none;width:145px;align-self:center}
+.langPick select{appearance:none;cursor:pointer;background:var(--soft);width:100%;padding:10px 26px 10px 39px;height:45px;font-size:16px;font-weight:800;border:0;box-shadow:inset 0 1px 2px var(--rim),inset 0 -2px 3px var(--inset)}
+.langPick svg{position:absolute;pointer-events:none;left:11px;top:50%;transform:translateY(-50%)}
+.langPick svg:last-child{left:auto;right:9px;width:16px}
+dialog .langPick{margin-left:auto}
+dialog .line:has(.langPick){flex-wrap:wrap}
+:lang(ko){word-break:keep-all;overflow-wrap:anywhere}
+:lang(ko) h2,:lang(zh-Hans) h2{letter-spacing:0}
+:lang(ko) .alts button{font-size:14px}
+@media(min-width:821px) and (max-width:1100px){
+ nav{gap:8px}#name{max-width:11ch}
+ header{padding-inline:22px;gap:10px}h1{font-size:clamp(24px,2.8vw,31px);gap:8px;white-space:nowrap}
+ .langPick{width:125px}.langPick svg:first-child{display:none}.langPick select{padding-left:14px}
+}
+@media(max-width:640px){
+ header{display:grid;grid-template-columns:1fr auto;gap:15px 6px}
+ header nav{display:contents}
+ #languageSlot{grid-area:1/2;justify-self:end}
+ #projects{grid-area:2/1}#themes{grid-area:2/2;justify-self:end;margin-right:54px}#help{grid-area:2/2;justify-self:end}
+ #name{max-width:30vw}
+ .langPick{width:112px}.langPick svg:first-child{display:none}.langPick select{padding-left:12px}
+ h1{font-size:clamp(20px,5.7vw,33px);gap:7px}
+ dialog .line:has(.langPick) h2{font-size:22px;flex:1 0 150px}
+ dialog .line:has(.langPick){gap:6px}
+ #review .pair .guided{display:flex}
+ .alts button{flex-basis:43%}
+}
+@media(max-width:400px){
+ header h1 svg{display:none}
+ #name{max-width:26vw}#projects{font-size:13px}
+ .langPick{width:102px}.langPick select{padding:8px 21px 8px 9px;font-size:15px}
+ dialog .line:has(.langPick) h2{flex:1 0 100%}
+ dialog .langPick{margin-left:0;margin-right:auto}
+ .types button{font-size:13px}
+}

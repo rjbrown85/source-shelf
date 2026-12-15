@@ -2,7 +2,7 @@ import fs from 'node:fs'
 import {buildSync} from 'esbuild'
 
 const read=p=>fs.readFileSync(p,'utf8')
-const icons='image mic circle-play layout-grid library folder-open chevron-down moon sun circle-help arrow-right link clipboard-paste file-up pencil-line plus x check download copy trash-2 file-text printer search book-open pencil folder-down chevron-left globe book-marked video notebook-pen library-big save chevron-right'.split(' ')
+const icons='languages image mic circle-play layout-grid library folder-open chevron-down moon sun circle-help arrow-right link clipboard-paste file-up pencil-line plus x check download copy trash-2 file-text printer search book-open pencil folder-down chevron-left globe book-marked video notebook-pen library-big save chevron-right'.split(' ')
 const glyphs=Object.fromEntries(icons.map(name=>[name,read('node_modules/lucide-static/icons/'+name+'.svg').replace(/<!--[\s\S]*?-->/,'').replace('<svg','<svg aria-hidden="true"').trim()]))
 const font=fs.readFileSync('node_modules/@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2').toString('base64')
 const favicon='data:image/svg+xml;base64,'+Buffer.from(glyphs.library.replace('currentColor','#3988df')).toString('base64')

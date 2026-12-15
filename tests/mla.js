@@ -35,3 +35,20 @@ test('legacy Word binary has Unicode text, correct length and multi-page formatt
  assert.ok(!text.includes(book.notes))
  assert.ok(w.readUInt32LE(128)>1)
 })
+import {languages,messages,translator} from '../src/languages.js'
+import {date} from '../src/mla.js'
+test('all four menus have translations with matching placeholders',()=>{
+ assert.deepEqual(Object.keys(languages),['en','zh-Hans','ko','sv'])
+ for(const [key,row] of Object.entries(messages)){
+ assert.equal(row.length,4,key)
+ for(const s of row){
+ assert.ok(s.trim(),key)
+ assert.deepEqual(s.match(/{\w+}/g),row[0].match(/{\w+}/g),key)
+ }
+ }
+ assert.equal(translator('en')('hintLink'),'Put your link here.')
+ assert.equal(translator('unknown')('website'),'Website')
+})
+test('local publication dates produce the same MLA date',()=>{
+ for(const s of ['24 mars 2025','2025年3月24日','2025년 3월 24일','2025-03-24'])assert.equal(date(s),'24 Mar. 2025')
+})
