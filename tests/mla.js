@@ -23,3 +23,15 @@ test('Word document includes hanging indents and double spacing, omits notes',()
  for(const s of ['w:hanging="720"','w:line="480"','Drummond, Allan.','<w:i/>'])assert.ok(xml.includes(s))
  assert.ok(!xml.includes(book.notes))
 })
+import {legacy} from '../src/doc.js'
+import CFB from 'cfb'
+test('legacy Word binary has Unicode text, correct length and multi-page formatting tables',()=>{
+ const data=legacy(Array(65).fill(book))
+ const doc=CFB.read(Buffer.from(data),{type:'buffer'})
+ const w=CFB.find(doc,'WordDocument').content
+ const text=w.subarray(2048,w.readUInt32LE(28)).toString('utf16le')
+ assert.equal(text.length,w.readUInt32LE(76))
+ assert.equal(text.split('Drummond, Allan').length,66)
+ assert.ok(!text.includes(book.notes))
+ assert.ok(w.readUInt32LE(128)>1)
+})

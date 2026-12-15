@@ -1,8 +1,9 @@
+import {legacy} from './doc.js'
 import {books,search,extract,url,suggest,webpage} from './find.js'
 import {esc,key,inline,citation,word,documentHTML} from './mla.js'
-const $=id=>document.getElementById(id), icons=GLYPHS,art=ART
+const $=id=>document.getElementById(id), icons=GLYPHS
 const names={website:'Website',book:'Book',video:'Video',other:'More',interview:'Interview',image:'Image',report:'Report or handout',article:'Online article'}
-const image=k=>'<img alt="" src="'+(art[k]||art.other)+'">'
+const image=k=>icons[({website:'globe',book:'book-open',video:'circle-play',other:'layout-grid',shelf:'library-big',image:'image',article:'file-text',interview:'mic',report:'notebook-pen'})[k]]
 const btn=(id,text,icon='',cl='')=>'<button type="button" id="'+id+'" class="'+cl+'">'+(icons[icon]||'')+text+'</button>'
 const field=(id,label,v='',hint='',attr='')=>'<label>'+label+'<input maxlength="1000" id="f-'+id+'" name="'+id+'" value="'+esc(v)+'" placeholder="'+esc(hint)+'" '+attr+'></label>'
 const tip=t=>'<div class="tip">'+esc(t)+'</div>'
@@ -25,7 +26,7 @@ const storage='source-shelf.v1'
 try{const old=JSON.parse(localStorage.getItem(storage));if(old?.projects?.[old.current])state=old}catch{}
 const project=()=>state.projects[state.current]
 function persist(){
- try{localStorage.setItem(storage,JSON.stringify(state));$('autosave').textContent='Saved in this browser'}
+ try{localStorage.setItem(storage,JSON.stringify(state));$('autosave').textContent=''}
  catch{$('autosave').textContent='Use Save project to keep your work.'}
 }
 function theme(dark){
@@ -74,8 +75,8 @@ function draw(){
  $('print').replaceChildren()
  const p=project()
  p.sources.sort((a,b)=>key(a).localeCompare(key(b),'en',{sensitivity:'base',ignorePunctuation:true}))
- $('name').textContent=p.name;$('count').textContent=count(p);$('works').disabled=!p.sources.length
- $('sources').innerHTML=p.sources.length?p.sources.map((s,i)=>'<div class="source">'+image(s.kind)+'<div><strong>'+esc(s.title)+'</strong><small>'+esc([s.org||s.author||s.channel||s.site||names[s.kind],s.date].filter(Boolean).join(' · '))+'</small><div class="row">'+btn('edit'+i,'Edit','pencil','plain')+btn('note'+i,s.notes?'My notes':'Add note','notebook-pen','plain')+'<button class="plain" aria-label="Remove '+esc(s.title)+'" id="del'+i+'">'+icons['trash-2']+'</button></div></div></div>').join(''):'<div class="empty">'+image('shelf')+'<h3>Your shelf is empty</h3><p>Add your first source to start your list.</p></div>'
+ $('name').textContent=p.name;$('count').textContent=p.sources.length?count(p):'';$('count').hidden=!p.sources.length;$('works').disabled=!p.sources.length
+ $('sources').innerHTML=p.sources.length?p.sources.map((s,i)=>'<div class="source">'+image(s.kind)+'<div><strong>'+esc(s.title)+'</strong><small>'+esc([s.org||s.author||s.channel||s.site||names[s.kind],s.date].filter(Boolean).join(' · '))+'</small><div class="row">'+btn('edit'+i,'Edit','pencil','plain')+btn('note'+i,s.notes?'My notes':'Add note','notebook-pen','plain')+'<button class="plain" aria-label="Remove '+esc(s.title)+'" id="del'+i+'">'+icons['trash-2']+'</button></div></div></div>').join(''):'<div class="empty">'+image('shelf')+'<p>No sources yet</p></div>'
  p.sources.forEach((s,i)=>{
  click('edit'+i,()=>review(s,i))
  click('note'+i,()=>{
@@ -93,9 +94,12 @@ function draw(){
 }
 function works(notes=false){
  const rows=project().sources,doc=documentHTML(rows,notes),title=notes?'Research Notes':'Works Cited'
- dialog(project().name,'<div class="row">'+btn('switch',notes?'Works Cited':'Research notes','notebook-pen')+btn('copy','Copy','copy')+btn('pdf','Print / PDF','printer')+btn('word','Word','download','primary')+'</div><div id="paper" class="paper">'+doc+'</div><small>For a PDF, choose Save as PDF in the print window. Turn off browser headers and footers.</small>',true)
+ dialog(project().name,'<div class="row">'+btn('switch',notes?'Works Cited':'Research notes','notebook-pen')+btn('copy','Copy','copy')+btn('pdf','Print / PDF','printer')+btn('word','Word','download','primary')+'</div><div id="formats" hidden>'+btn('docx','Word (.docx)','file-text')+btn('doc','Word 97–2003 (.doc)','file-text')+'</div><div id="paper"  class="paper">'+doc+'</div>',true)
  click('switch',()=>works(!notes))
- click('word',()=>download(project().name+' - '+title+'.docx',word(rows,notes),'application/vnd.openxmlformats-officedocument.wordprocessingml.document'))
+ $('word').setAttribute('aria-expanded','false')
+ click('word',()=>{$('formats').hidden=!$('formats').hidden;$('word').setAttribute('aria-expanded',!$('formats').hidden)})
+ click('doc',()=>download(project().name+' - '+title+'.doc',legacy(rows,notes),'application/msword'))
+ click('docx',()=>download(project().name+' - '+title+'.docx',word(rows,notes),'application/vnd.openxmlformats-officedocument.wordprocessingml.document'))
  click('pdf',()=>{modal.close();$('print').innerHTML=doc;window.print()})
  click('copy',async()=>{
  const selection=window.getSelection(),range=document.createRange()
@@ -118,7 +122,7 @@ function start(kind){
  return
  }
  const book=kind==='book',video=kind==='video'
- target.innerHTML='<form id="find"><label for="query">'+(book?'Book title, author or ISBN':video?'Paste the video link':'Paste the website link')+'</label><div class="bar">'+icons[book?'search':'link']+'<input id="query" maxlength="2000" placeholder="'+(book?'Search for your book':'https://...')+'" required autocomplete="off" '+(book?'':'inputmode="url" autocapitalize="off"')+'></div><button id="go" class="primary">'+(book?'Find my book':'Find details')+icons['arrow-right']+'</button></form><div id="results" class="stack" hidden></div><div class="rule">or</div><div class="alts">'+(book?btn('class','Class books','library-big'):btn('paste',video?'Paste text':'Paste article','clipboard-paste')+btn('import','Import page','file-up'))+btn('manual','Enter by hand','pencil-line')+'</div>'
+ target.innerHTML='<form id="find"><label for="query">'+(book?'Book title, author or ISBN':video?'Video link':'Website link')+'</label><div class="bar">'+icons[book?'search':'link']+'<input id="query" maxlength="2000" placeholder="'+(book?'Search for your book':'https://...')+'" required autocomplete="off" '+(book?'':'inputmode="url" autocapitalize="off"')+'></div><button id="go" class="primary">'+(book?'Find my book':'Find details')+icons['arrow-right']+'</button></form><div id="results" class="stack" hidden></div><div class="rule">or</div><div class="alts">'+(book?btn('class','Class books','library-big'):btn('paste',video?'Paste text':'Paste article','clipboard-paste')+btn('import','Import page','file-up'))+btn('manual','Add manually','pencil-line')+'</div>'
  $('find').onsubmit=e=>{e.preventDefault();lookup()}
  $('query').oninput=()=>{stop();$('results').hidden=true;$('query').setCustomValidity('')}
  click('manual',()=>review({kind,...(book?{}:{url:url($('query').value)})}))
@@ -150,7 +154,7 @@ async function lookup(){
  try{data=await webpage(link,c.signal)}catch{}
  if(request!==c)return
  const got=Object.keys(data).length>0
- review({kind:active,...suggest(link),...data},-1,got?'Check the details against your page.':'We could only use the link. Check the suggested title or paste the article for more clues.')
+ review({kind:active,...suggest(link),...data},-1,got?'Check these details.':'Suggestions from the link only.')
  }
  }catch(e){if(request===c)results(local,'Open Library is unavailable. Try the class books or enter the details by hand.')}
  finally{clearTimeout(timeout)}
@@ -158,7 +162,7 @@ async function lookup(){
 
 function capture(html,plain){
  const data=extract(html,plain),link=url($('query').value)||data.url
- review({kind:active,...(link?suggest(link):{}),...data,url:link||''},-1,'Check these suggestions against the original page. Only the source details will be saved.')
+ review({kind:active,...(link?suggest(link):{}),...data,url:link||''},-1,'Check the details against your page.')
 }
 function paste(){
  stop();$('results').hidden=true
@@ -179,7 +183,7 @@ function review(s,index=-1,message=''){
  stop();if($('results'))$('results').hidden=true
  const k=s.kind,book=k==='book',interview=k==='interview',video=k==='video',web=['website','image','article','video'].includes(k)
  const author=video?'Channel or uploader':interview?'Person you interviewed':k==='image'?'Artist or photographer':'Author'
- const form='<form id="review">'+(message?'<div class="tip guide">'+esc(message)+(message.includes('only use')?btn('clues','Paste article','clipboard-paste'):'')+'</div>':'')+
+ const form='<form id="review">'+(message?'<div class="tip guide">'+esc(message)+(message.includes('link only')?btn('clues','Paste article','clipboard-paste'):'')+'</div>':'')+
  (web?field('url','Page link',s.url,'https://...',k==='image'?'':'required'):'')+
  (interview?'':field('title',book?'Book title':video?'Video title':k==='image'?'Image title or description':web?'Page title':'Title',s.title,'','required'))+
  field('author',author,s.org||s.channel||s.author,'',interview?'required':'')+
@@ -218,11 +222,11 @@ function review(s,index=-1,message=''){
  const same=(a,b)=>a&&b&&a.trim().toLowerCase()===b.trim().toLowerCase()
  if(rows.some((r,i)=>i!==index&&(same(r.url?.split('#')[0],v.url?.split('#')[0])&&r.kind===k&&k!=='image'||same(r.isbn,v.isbn)||same(citation(r),citation(v)))))return error('This source is already on your shelf. You can edit it there.')
  if(index<0)rows.push(v);else rows[index]=v
- modal.close();draw();start(active);toast(index<0?'Added to your shelf':'Changes saved')
+ modal.close();draw();start(active);if(matchMedia('(max-width:820px)').matches)toast(index<0?'Source added':'Saved')
  }
 }
 document.querySelectorAll('[data-i]').forEach(i=>i.outerHTML=icons[i.dataset.i])
-document.querySelectorAll('[data-art]').forEach(i=>i.src=art[i.dataset.art])
+
 $('types').innerHTML=['website','book','video','other'].map(k=>btn(k,image(k)+names[k])).join('')
 for(const b of $('types').children)b.onclick=()=>start(b.id)
 click('save',save);click('open',()=>$('load').click());click('projects',projects)
