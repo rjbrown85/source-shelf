@@ -1,7 +1,9 @@
 import {languages,translator} from './languages.js'
 import {legacy} from './doc.js'
 import {books,search,extract,url,suggest,webpage} from './find.js'
-import {esc,key,inline,citation,word,documentHTML} from './mla.js'
+import {esc,word,documentHTML} from './mla.js'
+import * as mla from './mla.js'
+import * as apa from './apa.js'
 const $=id=>document.getElementById(id), icons=GLYPHS
 const sourceNames=()=>({website:t('website'),book:t('book'),video:t('video'),other:t('more'),interview:t('interview'),image:t('image'),report:t('Report or handout'),article:t('Online article')})
 let names
@@ -24,12 +26,16 @@ function dialog(title,body,wide=false){
 }
 let timer
 function toast(t){clearTimeout(timer);$('toast').textContent=t;timer=setTimeout(()=>$('toast').textContent='',4000)}
-const empty=(name,auto=false)=>({name,auto,sources:[]})
+const empty=(name,auto=false)=>({name,auto,sources:[],style:'MLA'})
 let state={projects:[empty('My Project',true)],current:0,dark:true}
 const storage='source-shelf.v1'
 try{const old=JSON.parse(localStorage.getItem(storage));if(old?.projects?.[old.current])state=old}catch{}
 if(!state.lang)for(const p of state.projects)if(p.name==='My Project')p.auto=true
 const project=()=>state.projects[state.current]
+const isAPA=()=>project().style==='APA'
+const format=()=>isAPA()?apa:mla
+const heading=()=>isAPA()?'References':'Works Cited'
+const personal=s=>isAPA()&&s.kind==='interview'
 const labelOf=p=>p.auto?t('My Project'):p.name
 function persist(){
  try{localStorage.setItem(storage,JSON.stringify(state));$('autosave').textContent=''}
@@ -45,7 +51,7 @@ function download(filename,data,type){
  a.href=URL.createObjectURL(new Blob([data],{type}));a.download=filename.replace(/[\\/:?*"<>|]/g,'-')
  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
 }
-function save(){download(labelOf(project())+'.sources',JSON.stringify({app:'Source Shelf',version:1,...project(),name:labelOf(project())}),'application/json')}
+function save(){download(labelOf(project())+' - Auto.sources',JSON.stringify({app:'Source Shelf',version:1,...project(),name:labelOf(project())}),'application/json')}
 function projects(){
  dialog(t('My projects'),'<form id="rename">'+field('name',t('Project name'),labelOf(project()),'','required')+'<div class="row">'+btn('new',t('New project'),'plus')+'<button class="primary">'+t('rename')+'</button></div></form><hr style="margin:0;border:0;border-top:1px solid var(--line)">'+state.projects.map((p,i)=>'<button class="pick" id="p'+i+'">'+icons['folder-open']+'<span>'+esc(labelOf(p))+'<small>'+count(p)+'</small></span>'+(i===state.current?icons.check:'')+'</button>').join('')+'<div class="row">'+btn('backup',t('Save project'),'save')+btn('restore',t('Open file'),'folder-open')+'</div><p class="sub">'+t('backupHint')+'</p>'+btn('remove',t('Remove this project'),'trash-2','plain danger'))
  $('rename').onsubmit=e=>{e.preventDefault();project().auto=false;project().name=$('f-name').value.trim().slice(0,80)||project().name;modal.close();draw()}
@@ -69,20 +75,24 @@ $('load').onchange=async e=>{
  if(p.app!=='Source Shelf'||p.version!==1||typeof p.name!=='string'||!Array.isArray(p.sources))throw Error()
  const sources=p.sources.map(s=>{
  if(!s||!Object.hasOwn(names,s.kind)||s.kind==='other'||typeof s.title!=='string'||!s.title||Object.values(s).some(v=>typeof v!=='string'))throw Error()
- return Object.fromEntries(Object.entries(s).filter(([k])=>'kind title author org channel date publisher site access page notes url isbn'.split(' ').includes(k)))
+ return Object.fromEntries(Object.entries(s).filter(([k])=>'kind title author org channel date publisher site access page notes url isbn apaTitle'.split(' ').includes(k)))
  })
  let n=p.name.slice(0,80),suffix=1
  while(state.projects.some(p=>labelOf(p)===n))n=p.name.slice(0,70)+' ('+(++suffix)+')'
- switchTo(state.projects.push({name:n,sources})-1);toast(t('opened').replace('{name}',()=>n))
+ switchTo(state.projects.push({name:n,sources,style:p.style==='APA'?'APA':'MLA'})-1);toast(t('opened').replace('{name}',()=>n))
  }catch{dialog(t('Couldn’t open this project'),tip(t('chooseBackup')))}
 }
 const count=p=>t(p.sources.length===1?'one':'many').replace('{n}',p.sources.length)
 function draw(){
  $('print').replaceChildren()
  const p=project()
+ const {key,inline}=format()
+ $('MLA').setAttribute('aria-pressed',!isAPA())
+ $('APA').setAttribute('aria-pressed',isAPA())
+ $('listTitle').textContent=t(heading())
  p.sources.sort((a,b)=>key(a).localeCompare(key(b),'en',{sensitivity:'base',ignorePunctuation:true}))
  $('name').textContent=labelOf(p);$('count').textContent=p.sources.length?count(p):'';$('count').hidden=!p.sources.length;$('works').disabled=!p.sources.length
- $('sources').innerHTML=p.sources.length?p.sources.map((s,i)=>'<div class="source">'+image(s.kind)+'<div><strong>'+esc(s.title)+'</strong><small>'+esc([s.org||s.author||s.channel||s.site||names[s.kind],s.date].filter(Boolean).join(' · '))+'</small><div class="row">'+btn('edit'+i,t('edit'),'pencil','plain')+btn('note'+i,s.notes?t('My notes'):t('Add note'),'notebook-pen','plain')+'<button class="plain" aria-label="'+esc(t('removeTitle').replace('{name}',()=>s.title))+'"  id="del'+i+'">'+icons['trash-2']+'</button></div></div></div>').join(''):'<div class="empty">'+image('shelf')+'<p>'+t('No sources yet')+'</p></div>'
+ $('sources').innerHTML=p.sources.length?p.sources.map((s,i)=>'<div class="source">'+image(s.kind)+'<div><strong>'+esc(s.title)+'</strong><small>'+esc([s.org||s.author||s.channel||s.site||names[s.kind],s.date].filter(Boolean).join(' · '))+'</small>'+(personal(s)?'<small class="personal">'+t('inTextOnly')+' '+esc(inline(s))+'</small>':'')+'<div class="row">'+btn('edit'+i,t('edit'),'pencil','plain')+btn('note'+i,s.notes?t('My notes'):t('Add note'),'notebook-pen','plain')+'<button class="plain" aria-label="'+esc(t('removeTitle').replace('{name}',()=>s.title))+'"  id="del'+i+'">'+icons['trash-2']+'</button></div></div></div>').join(''):'<div class="empty">'+image('shelf')+'<p>'+t('No sources yet')+'</p></div>'
  p.sources.forEach((s,i)=>{
  click('edit'+i,()=>review(s,i))
  click('note'+i,()=>{
@@ -99,13 +109,20 @@ function draw(){
  persist()
 }
 function works(notes=false){
- const rows=project().sources,doc=documentHTML(rows,notes),title=notes?'Research Notes':'Works Cited'
- dialog(labelOf(project()),'<div class="row">'+btn('switch',notes?t('Works Cited'):t('Research notes'),'notebook-pen')+btn('copy',t('copy'),'copy')+btn('pdf',t('Print / PDF'),'printer')+btn('word','Word','download','primary')+'</div><div id="formats" hidden>'+btn('docx','Word (.docx)','file-text')+btn('doc','Word 97–2003 (.doc)','file-text')+'</div><div id="paper"  class="paper">'+doc+'</div>',true)
+ const options=isAPA()?apa.options:{}
+ const rows=project().sources.filter(s=>notes||!personal(s))
+ const doc=documentHTML(rows,notes,options),title=notes?'Research Notes':heading()
+ const notice=!notes&&rows.length<project().sources.length?tip(t('interviewAPA')):''
+ dialog(labelOf(project()),notice+'<div class="row">'+btn('switch',notes?t(heading()):t('Research notes'),'notebook-pen')+btn('copy',t('copy'),'copy')+btn('pdf',t('Print / PDF'),'printer')+btn('word','Word','download','primary')+'</div><div id="formats" hidden>'+btn('docx','Word (.docx)','file-text')+btn('doc','Word 97–2003 (.doc)','file-text')+'</div><div id="paper"  class="paper">'+doc+'</div>',true)
+ if(!rows.length){
+ $('paper').hidden=true
+ for(const id of ['copy','word','pdf'])$(id).disabled=true
+ }
  click('switch',()=>works(!notes))
  $('word').setAttribute('aria-expanded','false')
  click('word',()=>{$('formats').hidden=!$('formats').hidden;$('word').setAttribute('aria-expanded',!$('formats').hidden)})
- click('doc',()=>download(labelOf(project())+' - '+title+'.doc',legacy(rows,notes),'application/msword'))
- click('docx',()=>download(labelOf(project())+' - '+title+'.docx',word(rows,notes),'application/vnd.openxmlformats-officedocument.wordprocessingml.document'))
+ click('doc',()=>download(labelOf(project())+' - '+title+'.doc',legacy(rows,notes,options),'application/msword'))
+ click('docx',()=>download(labelOf(project())+' - '+title+'.docx',word(rows,notes,options),'application/vnd.openxmlformats-officedocument.wordprocessingml.document'))
  click('pdf',()=>{modal.close();$('print').innerHTML=doc;window.print()})
  click('copy',async()=>{
  const selection=window.getSelection(),range=document.createRange()
@@ -188,6 +205,7 @@ $('page').onchange=async e=>{
 function review(s,index=-1,message=''){
  stop();if($('results'))$('results').hidden=true
  const k=s.kind,book=k==='book',interview=k==='interview',video=k==='video',web=['website','image','article','video'].includes(k)
+ const {citation}=format()
  const webText=k==='website'||k==='article'
  const clue=key=>webText?t('hint'+key):''
  const author=video?t('Channel or uploader'):interview?t('Person you interviewed'):k==='image'?t('Artist or photographer'):t('author')
@@ -206,12 +224,14 @@ function review(s,index=-1,message=''){
  (book?field('isbn',t('ISBN, if known'),s.isbn):'')+
  (!interview?'<p class="sub">'+t('missingInfo')+'</p>':'')+
  '<details><summary>'+t('Where do I find this?')+'</summary><p>'+(book?t('bookHelp'):interview?t('interviewHelp'):video?t('videoHelp'):t('pageHelp'))+'</p>'+(!video&&!interview?'<p>'+t('authorsHelp')+'</p>':'')+'</details>'+
- '<div class="preview"><strong>'+t('MLA preview')+'</strong><article id="preview"></article></div><div role="alert" id="error" class="danger" hidden></div><button class="primary">'+(index<0?t('Add to my shelf'):t('Save changes'))+icons.check+'</button></form>'
+ (isAPA()&&!interview?'<details id="apaEdit"><summary>'+t('apaCaps')+'</summary>'+field('apaTitle',t('apaTitle'),s.apaTitle,'','',t('apaNames'))+'</details>':'')+
+ (isAPA()&&interview?tip(t('interviewAPA')):'')+
+ '<div class="preview"><strong>'+t(isAPA()?'APA preview':'MLA preview')+'</strong><article id="preview"></article></div><div role="alert" id="error" class="danger" hidden></div><button class="primary">'+(index<0?t('Add to my shelf'):t('Save changes'))+icons.check+'</button></form>'
  dialog(index<0?t('Check your source'):t('Edit source'),form,web)
  $('reviewLanguage').onchange=e=>{
  const values=[...$('review').elements].filter(el=>el.name).map(el=>[el.name,el.value,el.checked])
  const onlyLink=message===t('linkOnly')
- const scroll=modal.scrollTop,help=modal.querySelector('details').open
+ const scroll=modal.scrollTop,help=modal.querySelector('details').open,caps=$('apaEdit')?.open
  changeLanguage(e.target.value)
  review(s,index,onlyLink?t('linkOnly'):message?t('Check these details.'):'')
  for(const [name,value,checked] of values){
@@ -220,6 +240,7 @@ function review(s,index=-1,message=''){
  if(el.type==='checkbox')el.checked=checked
  }
  modal.querySelector('details').open=help
+ if($('apaEdit'))$('apaEdit').open=caps
  $('review').dispatchEvent(new Event('input'))
  $('reviewLanguage').focus({preventScroll:true});modal.scrollTop=scroll
  }
@@ -229,9 +250,17 @@ function review(s,index=-1,message=''){
  if(data.isOrg){data.org=data.author;delete data.author;delete data.isOrg}
  if(video){data.channel=data.author;delete data.author}
  if(interview)data.title=data.author
+ if(!isAPA()&&s.apaTitle&&s.title===data.title)data.apaTitle=s.apaTitle
  return {...data,kind:k,notes:s.notes||'',page:s.page||''}
  }
- const display=()=>{const v=get();$('preview').innerHTML=v.title?citation(v):t('Enter the details above.');$('error').hidden=true}
+ const display=()=>{const v=get()
+ if($('f-apaTitle'))$('f-apaTitle').placeholder=apa.sentence({...v,apaTitle:''})
+ $('preview').innerHTML=v.title?citation(v):t('Enter the details above.');$('error').hidden=true}
+ if($('f-apaTitle')){
+ const input=$('f-apaTitle')
+ $('f-title').oninput=()=>{input.value=''}
+ $('apaEdit').ontoggle=()=>{if($('apaEdit')?.open&&!input.value)input.value=input.placeholder}
+ }
  $('review').oninput=display;display()
  $('review').onsubmit=e=>{
  e.preventDefault()
@@ -281,13 +310,14 @@ document.addEventListener('invalid',e=>{
  if(e.target.validity?.valueMissing)e.target.setCustomValidity(t('requiredField'))
 },true)
 document.addEventListener('input',e=>{if(e.target.setCustomValidity)e.target.setCustomValidity('')})
+for(const style of ['MLA','APA'])click(style,()=>{project().style=style;draw()})
 click('save',save);click('open',()=>$('load').click());click('projects',projects)
 click('dark',()=>theme(true));click('light',()=>theme(false));click('works',()=>works())
-click('help',()=>dialog(t('Using Source Shelf'),
+click('help',()=>dialog(t('Using Source Shelf')+' Auto',
  '<h3>'+t('Add what you used')+'</h3><p>'+t('sourceGuide')+'</p>'+
  '<h3>'+t('When a link doesn’t work')+'</h3><p>'+t('linkGuide')+'</p>'+
  '<h3>'+t('Keep your work')+'</h3><p>'+t('backupGuide')+'</p>'+
  '<h3>'+t('Where does my work go?')+'</h3><p>'+t('privacyGuide')+'</p>'+
- (location.protocol==='https:'?'<a class="primary" href="./index.html" download="Source Shelf.html">'+icons.download+t('Download offline app')+'</a>':'')))
+ (location.protocol==='https:'?'<a class="primary" href="./index.html" download="Source Shelf Auto.html">'+icons.download+t('Download offline app')+'</a>':'')))
 changeLanguage(state.lang);theme(state.dark)
 

@@ -1,8 +1,8 @@
 # Source Shelf
 
-[Open Source Shelf](https://rjbrown85.github.io/source-shelf/) or use **Help → Download offline app**. Open the saved HTML file directly in a current browser.
+[Open Source Shelf Auto](https://rjbrown85.github.io/source-shelf/) or use **Help → Download offline app**. Open the saved HTML file directly in a current browser.
 
-Choose a source, check its details against the original, then add it to your shelf. **Works Cited** opens a printable list with Word and copy options. Use the print dialog to save a PDF. Notes have their own export.
+In Auto, choose MLA 9 or APA 7 above the source tools. Add a source and check its details. Switch styles at any time to reformat the same shelf. **Works Cited** (MLA) or **References** (APA) opens a printable list with Word and copy options. Projects remember their style. Older projects open in MLA. Use the print dialog to save a PDF. Notes have their own export.
 
 ## Source Shelf Guided
 
@@ -16,7 +16,7 @@ See the [MLA book examples](https://style.mla.org/works-cited/citations-by-forma
 
 Run `node build.js --guided` to generate `guided/index.html`. This one file is also the standalone guided app.
 
-## Original edition
+## Source Shelf Auto
 
 ### Saving and privacy
 
@@ -26,7 +26,7 @@ No account, AI or analytics integration. The hosted page is served by GitHub Pag
 
 ### Scope
 
-This is a Grade 5 aid for common MLA 9 entries. Check name order, capitalization, publication dates and book editions. The app does not validate every source type, contributor role or special case. The small offline book collection includes print editions of [Solar Story](https://us.macmillan.com/books/9780374308995/solarstory/) and [Electrical Wizard](https://www.candlewick.com/9780763679798/electrical-wizard/).
+This is a Grade 5 aid for common MLA 9 and APA 7 entries. Auto treats online articles as webpages and interviews as private conversations. Private interviews stay in APA notes and are left out of References. For APA, check names and places under **Fix capital letters in the APA title**. Corrections there leave the original title intact. Check name order, capitalization, publication dates and book editions. The app does not validate every source type, contributor role or special case. The small offline book collection includes print editions of [Solar Story](https://us.macmillan.com/books/9780374308995/solarstory/) and [Electrical Wizard](https://www.candlewick.com/9780763679798/electrical-wizard/).
 
 ## Build
 
@@ -36,4 +36,4 @@ The standalone file embeds Nunito and Lucide icons. It includes notices for ffla
 
 ## Language support
 
-English is the default. Use the language menu in the header or source form to switch to 简体中文, 한국어 or Svenska. The setting stays in this browser. The interface uses the local translations in src/languages.js, even offline. Switching languages preserves the draft and its MLA formatting. Source titles, names and students’ own notes stay in the language in which they were entered.
+English is the default. Use the language menu in the header or source form to switch to 简体中文, 한국어 or Svenska. The setting stays in this browser. The interface uses the local translations in src/languages.js, even offline. Switching languages preserves the draft and the current style. Source titles, names and students’ own notes stay in the language in which they were entered.

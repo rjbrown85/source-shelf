@@ -164,3 +164,21 @@ dialog .line:has(.langPick){flex-wrap:wrap}
  dialog .langPick{margin-left:0;margin-right:auto}
  .types button{font-size:13px}
 }
+
+/* Auto edition */
+.auto .wrap{padding-top:clamp(14px,3vh,32px)}
+.auto header{padding-block:13px;margin-bottom:18px}
+.auto h1{font-size:clamp(24px,2.65vw,36px);gap:10px}
+.auto #tag{font:800 15px Shelf,Arial,sans-serif;letter-spacing:.5px;border:1px solid #90bce9;border-radius:30px;padding:4px 11px;color:#e1f3ff}
+.auto .styles{display:flex;align-items:center;width:fit-content;background:#0c3769;border-radius:18px;padding:4px;gap:3px;margin-bottom:17px;box-shadow:inset 0 1px 3px #05204356}
+.auto .styles button{min-width:104px;color:white;min-height:41px;background:transparent;font-size:18px}
+.auto .styles button[aria-pressed=true]{background:linear-gradient(#fff,#deefff);color:#103f82;box-shadow:0 1px 3px #0824496e}
+.auto .styles button:focus-visible{outline-color:#ffdb70}
+.auto .personal{color:var(--accent)}
+#apaEdit .guided{margin-top:12px}
+@media(min-width:821px) and (max-width:1070px){
+ .auto #tag{font-size:12px;padding:4px 6px}.auto h1{font-size:22px;gap:6px}.auto header{padding-inline:16px}.auto #name{max-width:8ch}
+}
+@media(max-width:930px) and (min-width:821px){.auto h1 svg{display:none}.auto h1{font-size:20px}}
+@media(max-width:640px){.auto h1{font-size:clamp(17px,4.3vw,26px);gap:5px;flex-wrap:wrap}.auto #tag{font-size:11px;padding:3px 6px}.auto .styles button{min-width:88px;font-size:16px;padding:9px 12px}}
+@media(max-width:390px){.auto h1{font-size:16px}.auto #tag{font-size:10px;padding:2px 4px}}

@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src https:; base-uri 'none'; form-action 'none'; object-src 'none'">
-<title>Source Shelf</title>
+<title>Source Shelf Auto</title>
 <link rel="icon" href="FAVICON">
 <style>STYLES</style>
 </head>
-<body>
+<body class="auto">
 <div class="wrap">
 <header>
-<h1><i data-i="library"></i>Source Shelf</h1>
+<h1><i data-i="library"></i>Source Shelf <span id="tag">Auto</span></h1>
 <nav>
 <button id="projects" class="soft" title="Open, save or switch projects"><i data-i="folder-open"></i><span id="name">My Project</span><i data-i="chevron-down"></i></button>
 <div id="languageSlot"></div>
@@ -23,6 +23,9 @@
 <button id="help" class="soft square" aria-label="Help" title="Help"><i data-i="circle-help"></i></button>
 </nav>
 </header>
+<div class="styles" role="group" aria-label="MLA / APA">
+<button id="MLA">MLA 9</button><button id="APA">APA 7</button>
+</div>
 <main>
 <section class="clay" id="creator">
 <h2><span data-l10n="Add a source">Add a source</span></h2>
@@ -32,7 +35,7 @@
 <section class="clay" id="library">
 <div class="line"><h2><span data-l10n="My shelf">My shelf</span></h2><span class="badge" id="count"></span></div>
 <div id="sources"></div>
-<div id="bottom"><button id="works" class="primary"><i data-i="file-text"></i><span data-l10n="Works Cited">Works Cited</span><i data-i="arrow-right"></i></button></div>
+<div id="bottom"><button id="works" class="primary"><i data-i="file-text"></i><span id="listTitle">Works Cited</span><i data-i="arrow-right"></i></button></div>
 </section>
 </main>
 <footer><span id="autosave"></span><div class="row"><button class="plain" id="open"><i data-i="folder-open"></i><span data-l10n="Open project">Open project</span></button><button class="plain" id="save"><i data-i="save"></i><span data-l10n="Save project">Save project</span></button></div></footer>
@@ -42,7 +45,7 @@
 <input hidden type="file" id="page" accept=".htm,.html,text/html">
 <div id="toast" role="status"></div>
 <div id="print"></div>
-<noscript>Open Source Shelf in a browser with JavaScript enabled.</noscript>
+<noscript>Open Source Shelf Auto in a browser with JavaScript enabled.</noscript>
 <script>SCRIPTBODY</script>
 <!-- LICENSES -->
 </body></html>
