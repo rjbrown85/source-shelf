@@ -48,12 +48,12 @@ export function runs(s){
  return out
 }
 export function citation(s){return runs(s).map(([v,i])=>i?'<i>'+esc(v)+'</i>':esc(v)).join('').trim()}
-export function documentHTML(sources,notes=false){
- return '<div style="color:black;font:12pt/2 Times New Roman,serif;overflow-wrap:anywhere"><p style="text-align:center;margin:0">'+(notes?'Research Notes':'Works Cited')+'</p>'+sources.map(s=>'<p style="margin:0;padding-left:0.5in;text-indent:-0.5in">'+citation(s)+'</p>'+(notes?'<p style="white-space:pre-wrap;margin:0 0 1em">'+esc(s.notes||'')+' '+esc(inline(s))+'</p>':'')).join('')+'</div>'
+export function documentHTML(sources,notes=false,options={}){
+ return '<div style="color:black;font:12pt/2 Times New Roman,serif;overflow-wrap:anywhere"><p style="text-align:center;margin:0">'+(notes?'Research Notes':options.bold?'<b>'+esc(options.heading)+'</b>':esc(options.heading||'Works Cited'))+'</p>'+sources.map(s=>'<p style="margin:0;padding-left:0.5in;text-indent:-0.5in">'+(options.citation||citation)(s)+'</p>'+(notes?'<p style="white-space:pre-wrap;margin:0 0 1em">'+esc(s.notes||'')+' '+esc((options.inline||inline)(s))+'</p>':'')).join('')+'</div>'
 }
-export function word(sources,notes=false){
- const p=(parts,style='')=>'<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="480" w:lineRule="auto"/>'+style+'</w:pPr>'+parts.map(([v,i])=>'<w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/>'+(i?'<w:i/>':'')+'<w:sz w:val="24"/></w:rPr><w:t xml:space="preserve">'+esc(v)+'</w:t></w:r>').join('')+'</w:p>'
- const body=p([[notes?'Research Notes':'Works Cited']],'<w:jc w:val="center"/>')+sources.map(s=>p(runs(s),'<w:ind w:left="720" w:hanging="720"/>')+(notes?((s.notes||'')+' '+inline(s)).split('\n').map(t=>p([[t]])).join(''):'')).join('')
+export function word(sources,notes=false,options={}){
+ const p=(parts,style='')=>'<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="480" w:lineRule="auto"/>'+style+'</w:pPr>'+parts.map(([v,i,b])=>'<w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/>'+(b?'<w:b/>':'')+(i?'<w:i/>':'')+'<w:sz w:val="24"/></w:rPr><w:t xml:space="preserve">'+esc(v)+'</w:t></w:r>').join('')+'</w:p>'
+ const body=p([[notes?'Research Notes':(options.heading||'Works Cited'),false,!notes&&options.bold]],'<w:jc w:val="center"/>')+sources.map(s=>p((options.runs||runs)(s),'<w:ind w:left="720" w:hanging="720"/>')+(notes?((s.notes||'')+' '+(options.inline||inline)(s)).split('\n').map(t=>p([[t]])).join(''):'')).join('')
  return zipSync({
  '[Content_Types].xml':strToU8('<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'),
  '_rels/.rels':strToU8('<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'),

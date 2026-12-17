@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Source Shelf Guided</title>
+<link rel="icon" href="FAVICON">
+<style>STYLES</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1><i data-i="library"></i>Source Shelf <span id="tag" data-l10n="guided"></span></h1>
+<nav>
+<button id="projects" class="soft" title="Open, save or switch projects"><i data-i="folder-open"></i><span id="name">My Project</span><i data-i="chevron-down"></i></button>
+<div id="languageSlot"></div>
+<div id="themes" aria-label="Appearance" role="group">
+<button id="light" aria-label="Light mode" title="Light mode"><i data-i="sun"></i></button>
+<button id="dark" aria-label="Dark mode" title="Dark mode"><i data-i="moon"></i></button>
+</div>
+<button id="help" class="soft square" aria-label="Help" title="Help"><i data-i="circle-help"></i></button>
+</nav>
+</header>
+<div class="line choice">
+<div class="row"><div class="row styles" id="style" role="group" aria-label="MLA / APA"><button id="MLA">MLA 9</button><button id="APA">APA 7</button></div></div>
+<button class="soft" id="shelf"><i data-i="library-big"></i><span data-l10n="My shelf"></span><span id="count"></span></button>
+</div>
+<main>
+<section class="clay" id="work"><div id="progress"></div><div id="entry"></div></section>
+<aside class="clay stack" id="guide"></aside>
+</main>
+<footer><span id="autosave"></span><div class="row"><button class="plain" id="open"><i data-i="folder-open"></i><span data-l10n="Open project">Open project</span></button><button class="plain" id="save"><i data-i="save"></i><span data-l10n="Save project">Save project</span></button></div></footer>
+</div>
+<dialog id="modal" aria-labelledby="dialogTitle"></dialog>
+<input hidden type="file" id="load" accept=".sources,.json">
+
+<div id="toast" role="status"></div>
+<div id="print"></div>
+<noscript>Open Source Shelf in a browser with JavaScript enabled.</noscript>
+<script>SCRIPTBODY</script>
+<!-- LICENSES -->
+</body></html>

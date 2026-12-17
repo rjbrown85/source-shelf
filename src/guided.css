@@ -1,0 +1,57 @@
+.wrap{padding-top:clamp(14px,3vh,32px)}
+header{padding-block:13px;margin-bottom:18px}
+h1{font-size:clamp(24px,2.65vw,36px);gap:10px}
+#tag{font:800 15px Shelf,Arial,sans-serif;letter-spacing:.5px;border:1px solid #90bce9;border-radius:30px;padding:4px 11px;color:#e1f3ff}
+.choice{margin:0 0 17px;gap:6px}
+.styles{background:#0c3769;border-radius:18px;padding:4px;gap:3px;box-shadow:inset 0 1px 3px #05204356;flex-wrap:nowrap}
+.styles button{min-width:104px;color:white;min-height:41px;background:transparent;font-size:18px}
+.styles button[aria-pressed=true]{background:linear-gradient(#fff,#deefff);color:#103f82;box-shadow:0 1px 3px #0824496e}
+#count{border-radius:14px;padding:2px 9px;background:var(--field);color:var(--accent)}
+main{align-items:start;grid-template-columns:1.06fr 1fr;gap:22px}
+.clay{padding:clamp(18px,2.1vw,28px)}
+#progress{display:flex;gap:8px;margin-bottom:20px;padding-bottom:17px;border-bottom:1px solid var(--line)}
+#progress button,.steps button{font:700 16px/1.35 Arial,sans-serif;background:transparent;color:var(--sub);padding:4px;text-align:left;justify-content:flex-start;min-height:36px;gap:8px;opacity:1;flex:1}
+#progress button[aria-current]{color:var(--accent)}
+#progress span,.steps b{display:grid;place-items:center;flex:none;border:1px solid var(--line);background:var(--field);width:29px;height:29px;border-radius:50%;font:900 16px Shelf,Arial,sans-serif}
+#progress [aria-current] span{background:var(--btn2);border-color:var(--btn2);color:white}
+#progress svg{width:16px;height:16px}
+#current{font-size:22px;outline:none}
+#entry,.stack,form{gap:14px}
+.types{margin:3px 0 6px;grid-template-columns:repeat(3,1fr);gap:12px}
+.types button{font-size:16px;gap:6px;padding:13px 6px 11px}
+.types svg{width:28px;height:28px}
+.hint,.summary{display:flex;align-items:center;gap:10px;color:var(--sub);font-size:15px}
+.summary{padding:10px 14px;background:var(--soft);border-radius:13px;overflow-wrap:anywhere}
+.summary strong{margin-right:auto;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.summary a{flex:none;min-height:32px}
+#guide .line:first-child{flex-wrap:wrap;color:var(--sub)}
+.sample,.snippet{font:19px/1.65 Georgia,"Times New Roman",serif;overflow-wrap:anywhere}
+.sample{padding:18px 21px 18px 41px;text-indent:-20px;border-radius:15px;border:1px solid var(--line);background:var(--field)}
+.sample .mark{background:#ffe391;color:#142f4d;border-radius:3px}
+.steps{display:grid;gap:2px}
+.steps button{align-items:flex-start;gap:12px;font-weight:400;color:var(--ink);line-height:1.42;padding:7px 8px}
+.steps b{font-size:15px;width:25px;height:25px;color:var(--accent)}
+.steps button[aria-pressed=true]{background:var(--soft)}
+.steps button[aria-pressed=true] b{background:#ffe391;color:#142f4d;border:0}
+.controls{gap:10px;margin-top:3px}
+.controls .primary{flex:1}
+.fact{border-top:1px solid var(--line);padding-top:13px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:7px 14px;margin:0;overflow-wrap:anywhere}
+dt{font-weight:bold}dd{margin:0}
+#writing{font:19px/1.6 Georgia,serif}
+#select{color:var(--sub);font-size:14px}
+#feedback:not(:empty){padding:15px;border-radius:14px;background:var(--field);display:grid;gap:12px}
+#feedback ul{padding-left:19px;margin:0}
+#feedback li+li{margin-top:6px}
+#feedback .row button{flex:1}
+#reset{justify-self:start}
+#work .pair .guided{display:grid;grid-template-rows:auto 1fr auto;gap:4px}
+#work .pair input{margin:0}
+#work .pair{align-items:stretch}
+@media(min-width:821px) and (max-width:1070px){#tag{font-size:12px;padding:4px 6px}h1{font-size:22px;gap:6px}header{padding-inline:16px}#name{max-width:8ch}#progress{gap:3px}#progress button{font-size:14px;gap:4px}.types button{font-size:14px}}
+@media(max-width:930px) and (min-width:821px){h1 svg{display:none}#tag{display:none}}
+@media(max-width:820px){main{grid-template-columns:1fr}header{padding-block:15px}}
+@media(max-width:640px){#tag{display:none}h1{font-size:clamp(18px,5.4vw,29px)}.styles button{min-width:0;font-size:16px;padding:9px 12px}#shelf{padding:8px 10px;gap:6px;font-size:15px}.types{gap:9px}.types button{font-size:14px}#progress{gap:3px}#progress button{font-size:14px;gap:5px}#progress span{width:24px;height:24px}#work .pair{grid-template-columns:1fr}#guide .line:first-child{font-size:15px}.clay h2{font-size:15px;padding:9px 16px}.summary a{max-width:40%}}
+@media(max-width:405px){#shelf svg{display:none}.styles button{font-size:15px;padding:8px}#progress button{flex-direction:column;text-align:center}.types button{font-size:13px}#name{max-width:22vw}}
+
+.cueHelp{color:var(--sub);font-size:14px;margin-bottom:-6px}

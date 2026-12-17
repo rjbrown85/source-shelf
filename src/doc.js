@@ -21,17 +21,19 @@ function pages(records,paragraph,firstPage){
  }
  put(bytes,4*n,chunk.at(-1).end)
  bytes.set(decode(paragraph?layout.pap:layout.ch),paragraph?456:482)
+ // Reuse the 12 pt italic run with Word's bold property for APA headings.
+ if(!paragraph&&chunk.some(r=>r.style===466)){bytes.copyWithin(466,482,498);bytes[471]=0x35}
  bytes[511]=n
  content.set(bytes,page*size)
  }
  put(index,4*count,records.at(-1).end)
  return {index,content,count}
 }
-export function legacy(sources,notes=false){
+export function legacy(sources,notes=false,options={}){
  let text='',chars=[],paras=[]
  const pos=()=>start+2*text.length
- function add(value,italic=false){
- const style=italic?482:498,from=pos()
+ function add(value,italic=false,bold=false){
+ const style=bold?466:italic?482:498,from=pos()
  text+=value
  if(pos()===from)return
  if(chars.at(-1)?.style===style)chars.at(-1).end=pos()
@@ -39,14 +41,14 @@ export function legacy(sources,notes=false){
  }
  function paragraph(parts,heading=false){
  const from=pos()
- for(const [t,i] of parts)add(t.replace(/[\x00-\x1f]/g,' '),i)
+ for(const [t,i] of parts)add(t.replace(/[\x00-\x1f]/g,' '),i,heading&&!notes&&options.bold)
  add('\r')
  paras.push({from,end:pos(),style:heading?484:456})
  }
- paragraph([[notes?'Research Notes':'Works Cited']],true)
+ paragraph([[notes?'Research Notes':(options.heading||'Works Cited')]],true)
  for(const s of sources){
- paragraph(runs(s))
- if(notes)for(const line of ((s.notes||'')+' '+inline(s)).split('\n'))paragraph([[line]])
+ paragraph((options.runs||runs)(s))
+ if(notes)for(const line of ((s.notes||'')+' '+(options.inline||inline)(s)).split('\n'))paragraph([[line]])
  }
  const first=Math.ceil(pos()/size),ch=pages(chars,false,first),pa=pages(paras,true,first+ch.count)
  const section=Math.max(8,first+ch.count+pa.count)*size
